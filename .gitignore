@@ -1,0 +1,36 @@
+# Local builds and external SDK
+OpenRGB-master/
+Makefile
+Makefile.*
+release/
+debug/
+target/
+*.obj
+*.o
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.lib
+*.a
+*.so
+moc_*
+.qmake.stash
+__pycache__/
+*.pyc
+# Private firmware, captures, settings, and output
+*.bin
+*.hex
+*.ihex
+*.pcap
+*.pcapng
+*.csv
+*.7z
+*.zip
+*.log
+*.bkm
+*.json
+!**/SPCGear.json
+generated/
+backups/
+.env

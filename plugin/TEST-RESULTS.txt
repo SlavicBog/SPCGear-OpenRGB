@@ -1,0 +1,18 @@
+SPCGear 0.12-preview7 local verification
+g++ (Debian 14.2.0-19) 14.2.0
+SDK: supplied OpenRGB-master(1).zip; actual RGBControllerInterface.h
+Command: ./test.sh ../openrgb/OpenRGB-master
+
+Budget: 1000 normal full frames, slow-bus reserve, overrun and decay passed
+Commit: unchanged, protected bytes, failed backup/write/read, mismatched and successful readback passed
+100000 mode encodes, round trips, restore and protected-byte checks passed
+10000 windows passed
+Mode policy: native edits, debounce, stale timer, Direct and failure reset passed
+Native OpenRGB header: palette counts, RGB order, Save flags and DR03 gating passed
+200000 planner cases passed
+200000 conservative planner cases passed
+Session tests passed
+200000 duplicate/random checks passed
+
+Keyboard mapping, worker, setup, orientation/FPS controls and registration source slices match Preview 6.
+Full Windows Qt/MSVC build and physical hardware test: NOT RUN.

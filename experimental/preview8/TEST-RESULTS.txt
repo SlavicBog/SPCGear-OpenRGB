@@ -1,0 +1,21 @@
+Batch: every cancellation/failure boundary and full frame passed
+Budget: 1000 normal full frames, slow-bus reserve, overrun and decay passed
+Commit: unchanged, protected bytes, failed backup/write/read, mismatched and successful readback passed
+100000 mode encodes, round trips, restore and protected-byte checks passed
+10000 windows passed
+Mailbox: coalescing, timestamps, static deduplication and reset passed
+Mode policy: native edits, debounce, stale timer, Direct and failure reset passed
+Native OpenRGB header: palette counts, RGB order, Save flags and DR03 gating passed
+200000 planner cases passed
+Rate: atomic frame/report batches and concurrent sampling passed
+200000 conservative planner cases passed
+Session tests passed
+Simulated stream: 300 full frames, 2400 reports, static idle, partial-failure full resync passed; max queue age 14666 us
+200000 duplicate/random checks passed
+
+Python analyzer:
+Polling analyzer: endpoint exclusion and preserved interior gap passed
+
+500000 cross-version planner cases: identical report count, order, commands and colors
+Keyboard transport, mode metadata, config encoder and USB pacing policy unchanged.
+Full Windows Qt/MSVC plugin build and physical hardware test: NOT RUN.

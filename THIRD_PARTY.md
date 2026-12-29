@@ -1,0 +1,6 @@
+# Third-party notices and provenance
+
+- OpenRGB: [upstream](https://gitlab.com/CalcProgrammer1/OpenRGB), GPL-2.0, used through its plugin API. Build against commit a4244aba79073d6f41990194dec41807824fab24. No host tree, SDK binaries or OpenRGB application distribution included.
+- Qt 6.8.3 and HIDAPI/hidapi-hotplug: build/runtime dependencies from their respective providers and the matching OpenRGB installation. No Qt or HID redistribution in this repository.
+- Sinowisp 2.1.0: [upstream](https://github.com/carlossless/sinowisp), copyright 2023 Karolis Stasaitis, MIT. The local variant modifies device/ISP selection, flashing behavior, CLI and adds a Windows build helper. Original license retained under vendor/sinowisp-lix/LICENSE. Registry Cargo.toml adjusted to omit upstream hardware-test targets whose binary fixtures are not included. Dependencies remain upstream crates referenced by Cargo.lock.
+- Firmware patch sources were developed for the documented device and use compact machine-code hooks; manufacturer application, configuration and bootloader images are deliberately not distributed. Device software installers, packet captures and full firmware dumps are not part of this source distribution.
