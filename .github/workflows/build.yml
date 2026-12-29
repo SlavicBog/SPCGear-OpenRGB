@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Fetch and verify the OpenRGB SDK
@@ -30,7 +30,7 @@ jobs:
     needs: portable-tests
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Fetch and verify the OpenRGB SDK
@@ -47,8 +47,16 @@ jobs:
           if ($qmake.Count -ne 1) { throw 'Expected exactly one qmake.exe' }
           "QT_QMAKE=$($qmake[0].FullName)" >> $env:GITHUB_ENV
       - name: Test and compile Windows x64 plugin
-        shell: cmd
-        run: call scripts\build-windows-ci.cmd
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          if (-not (Test-Path -LiteralPath $vswhere)) { throw 'Visual Studio Installer not found' }
+          $roots = @(& $vswhere -latest -products '*' -version '[17.0,18.0)' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath)
+          if ($LASTEXITCODE -ne 0 -or $roots.Count -ne 1 -or [string]::IsNullOrWhiteSpace($roots[0])) { throw 'Visual Studio 2022 C++ tools not found' }
+          $env:VSROOT = $roots[0].Trim()
+          Write-Host "Visual Studio: $env:VSROOT"
+          & cmd.exe /d /c 'call scripts\build-windows-ci.cmd'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Package plugin and SHA-256
         if: github.event_name != 'pull_request'
         shell: pwsh
@@ -71,7 +79,7 @@ jobs:
           "@ | Set-Content -Encoding utf8 (Join-Path $out 'BUILD-INFO.txt')
       - name: Upload Windows build artifact
         if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: SPCGear-OpenRGB-windows-x64-${{ github.sha }}
           path: ${{ runner.temp }}/spcgear-package/

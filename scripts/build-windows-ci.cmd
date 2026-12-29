@@ -1,14 +1,12 @@
 @echo off
 setlocal
 cd /d "%~dp0..\plugin"
-set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
-if not exist "%VSWHERE%" (
-  echo Visual Studio Installer not found.
+if not defined VSROOT (
+  echo VSROOT must point to a Visual Studio 2022 installation.
   exit /b 1
 )
-for /f "usebackq delims=" %%i in (`"%VSWHERE%" -latest -products * -version "[17.0,18.0)" -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%i"
-if not defined VSROOT (
-  echo Visual Studio 2022 C++ tools not found.
+if not exist "%VSROOT%\Common7\Tools\VsDevCmd.bat" (
+  echo Visual Studio developer command prompt not found.
   exit /b 1
 )
 call "%VSROOT%\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 || exit /b 1
