@@ -1,0 +1,79 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  portable-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the OpenRGB SDK
+        run: python3 scripts/fetch-openrgb-sdk.py
+      - name: Run Preview 7 portable C++ tests
+        run: bash plugin/test.sh "$GITHUB_WORKSPACE/plugin/OpenRGB-master"
+      - name: Run offline RGB planner check
+        run: python3 tools/lix_v3_diagnostics.py --selftest
+
+  windows-build:
+    runs-on: windows-2022
+    needs: portable-tests
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the OpenRGB SDK
+        run: python scripts/fetch-openrgb-sdk.py
+      - name: Install Qt 6.8.3 MSVC 2022 x64
+        shell: pwsh
+        run: |
+          python -m pip install aqtinstall==3.3.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $qt = Join-Path $env:RUNNER_TEMP 'spc-qt'
+          python -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 --outputdir $qt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $qmake = @(Get-ChildItem -Path $qt -Filter qmake.exe -Recurse -File)
+          if ($qmake.Count -ne 1) { throw 'Expected exactly one qmake.exe' }
+          "QT_QMAKE=$($qmake[0].FullName)" >> $env:GITHUB_ENV
+      - name: Test and compile Windows x64 plugin
+        shell: cmd
+        run: call scripts\build-windows-ci.cmd
+      - name: Package plugin and SHA-256
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'spcgear-package'
+          New-Item -ItemType Directory -Path $out | Out-Null
+          Copy-Item 'plugin/release/OpenRGBSPCGearPlugin.dll' $out
+          Copy-Item 'LICENSE' $out
+          Copy-Item 'BUILD.md' $out
+          Copy-Item 'THIRD_PARTY.md' $out
+          $dll = Join-Path $out 'OpenRGBSPCGearPlugin.dll'
+          $hash = (Get-FileHash -Algorithm SHA256 $dll).Hash.ToLowerInvariant()
+          "$hash  OpenRGBSPCGearPlugin.dll" | Set-Content -Encoding ascii (Join-Path $out 'SHA256SUMS.txt')
+          @"
+          Build-only candidate. Physical USB and host ABI have not been tested by CI.
+          Source: https://github.com/${{ github.repository }}/tree/${{ github.sha }}
+          Corresponding source and build instructions: see the exact commit above and BUILD.md.
+          Install only into a compatible OpenRGB API 5 Windows x64 installation.
+          Preserve any previous plugin DLL. No mouse firmware update is needed.
+          "@ | Set-Content -Encoding utf8 (Join-Path $out 'BUILD-INFO.txt')
+      - name: Upload Windows build artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SPCGear-OpenRGB-windows-x64-${{ github.sha }}
+          path: ${{ runner.temp }}/spcgear-package/
+          if-no-files-found: error
+          retention-days: 30
