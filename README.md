@@ -36,6 +36,16 @@ For the owner of the verified hardware revision who intentionally wants to modif
 
 No Linux/macOS plugin build, automatic hotplug recovery, other revisions, or universal firmware support is claimed. Native palette dropdown behavior depends on the OpenRGB host version. Profile writes can persist; never stream hardware mode changes. Direct is volatile and may leave the last color until mode change or reconnect. Input timing measurements are host event arrivals, not electrical or end-to-end latency. The original LIX+ firmware sometimes showed inconsistent settings behavior; this project does not claim to repair that. Use V3, not V4, for normal use.
 
+## Acknowledgements
+
+- **Le Philousophe / OpenRGB:** the EVision V2 keyboard protocol and Endorfy 104-key LED slot map used as the basis for the GK650K implementation. The map was also checked on the actual GK650K.
+- **Adam Honse (CalcProgrammer1), herosilas12 (CoffeeIsLife), and OpenRGB contributors:** EVision driver work, plugin API, and OpenRGB ecosystem.
+- **cocoTea ([cocoKoniQ/signalrgb-spc-gear](https://github.com/cocoKoniQ/signalrgb-spc-gear)):** related GK630K SignalRGB protocol reference and prior SPC Gear RGB work; not a claim that the JavaScript plugin was ported here.
+- **Karolis Stasaitis / [Sinowisp](https://github.com/carlossless/sinowisp):** the upstream ISP utility used as the basis of our modified LIX+ flasher.
+- **SlavicBog:** GK650K and LIX+ device access, packet captures, physical mapping and hardware testing, and project development.
+
+See [third-party notices](THIRD_PARTY.md) for precise source references and licenses.
+
 ## License
 
-Project-owned plugin, firmware patch code and tools: GPL-2.0-only (see [LICENSE](LICENSE)). Sinowisp is MIT licensed separately. OpenRGB, manufacturer firmware and vendor utilities are not bundled. See [third-party notices](THIRD_PARTY.md).
+The plugin (including the adapted OpenRGB EVision V2 portions), project firmware patch code and tools are distributed under GPL-2.0-only (see [LICENSE](LICENSE)); original authors retain their respective copyrights. Sinowisp is MIT licensed separately. OpenRGB SDK files, manufacturer firmware and vendor utilities are not bundled. Related SignalRGB project licensing is documented in [third-party notices](THIRD_PARTY.md).

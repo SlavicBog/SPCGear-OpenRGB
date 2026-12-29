@@ -8,6 +8,14 @@
 #include <QStringList>
 #include <QInputDialog>
 // SPDX-License-Identifier: GPL-2.0-only
+// Keyboard protocol and Endorfy LED slot mapping adapted from the OpenRGB
+// EVisionV2KeyboardController by Le Philousophe (25 Dec 2022), GPL-2.0-only.
+// Upstream: https://gitlab.com/CalcProgrammer1/OpenRGB
+// Reference revision: 6eac59cea47a2f5cfb5da0d00d6cb7793905807b.
+// Modified for SPC Gear GK650K during this project, December 2026:
+// HID detection, bounded query/response handling, calibrated ANSI layout,
+// virtual controller integration, refresh scheduling and worker logic.
+// See THIRD_PARTY.md for the full acknowledgement and reference provenance.
 #include "OpenRGBPluginInterface.h"
 #include <hidapi.h>
 #ifndef NOMINMAX
